@@ -1,0 +1,122 @@
+select title,price from courses where category = 'Data Science' and price < 2000 order by price asc;
+
+select distinct category from courses;
+select category,count(*) from courses group by category;
+select category,count(*) from courses group by category order by category asc;
+
+select c.category , count(enrollment_id) from courses as c inner join enrollments as e on
+c.course_id = e.course_id group by c.category having count(enrollment_id) > 150 ;
+
+select title, price from courses order by price desc limit 5 ;
+
+select student_id, name, city from students where city = 'London' order by student_id asc limit 5 offset 5 ;
+
+select title, name from courses as c inner join instructors as i on c.instructor_id = i.instructor_id ;
+
+select  name as mentor_name, title from instructors as i left join courses as c on i.instructor_id = c.instructor_id ;
+
+select s.name as student_name, c.title, i.name as instructor_name, s.city from enrollments as e join students as s on e.student_id = s.student_id
+join courses as c on e.course_id = c.course_id join instructors as i on c.instructor_id = i.instructor_id
+where s.city = 'New York'
+
+select s.name, s.city, c.category, c.title from students as s join enrollments as e on s.student_id = e.student_id
+join courses as c on c.course_id = e.course_id where category = 'Cloud' ;
+
+ select distinct title, price from courses where price >(select avg(price) from courses) ;
+
+select name, expertise, count(course_id) from instructors as i join courses as c on i.instructor_id = c.instructor_id
+group by name, expertise  order by count(course_id) desc limit 1
+
+select name  from students
+union
+select name  from instructors ;
+
+select course_id from enrollments where extract(year from enrollment_date) = 2024
+intersect
+select course_id from enrollments where extract(year from enrollment_date) = 2025
+
+
+select course_id from enrollments where extract(year from enrollment_date) = 2025
+except
+select course_id from enrollments where extract(year from enrollment_date) = 2024
+
+select title,category,price, rank() over(partition by category order by price desc) as rank from courses
+
+
+
+select title, price, category, avg(price) over(partition by category) as category_avg, 
+price - avg(price) over(partition by category) as diff_avg from courses
+
+create or replace function get_course(para_c_id int)
+returns int as $$
+begin
+return (select count(*) from enrollments where course_id = para_c_id);
+return new;
+end;
+$$ language plpgsql;
+
+select get_course(5)
+
+create table  course_price_audit(audit_id serial primary key, course_id int, bup_price int, aup_price int,
+update_time timestamp default current_timestamp)
+
+
+create or replace function updaprice()
+returns trigger as $$
+begin
+insert into course_price_audit(course_id,bup_price,aup_price)
+values(old.course_id, old.price,new.price);
+return new;
+end;
+$$ language plpgsql;
+
+create trigger trigexamp
+after update of price on courses
+for each row
+execute function updaprice();
+
+update courses set price = price + 500 where course_id = 30; 
+
+
+
+
+
+
+create or replace function add_new_enrollment(
+p_student_id INT,
+p_course_id INT,
+p_enrollment_date date default current_date)
+returns void as $$
+begin
+insert into enrollments(student_id, course_id, enrollment_date)
+values(p_student_id,p_course_id,p_enrollment_date);
+end;
+$$ language plpgsql;
+
+select add_new_enrollment(1001,258,'2025-12-27')
+
+
+select age(current_date, min(enrollment_date)) from enrollments;
+
+
+select upper(name),email from students where name like '%Jackson%';
+
+create role auditor password 'pass123'
+
+
+
+create view v_instructor_performance as select i.name as instructor_name, c.title, count(e.enrollment_id) from instructors as i
+join courses as c on i.instructor_id = c.instructor_id
+join enrollments as e on e.course_id = c.course_id
+group by i.name, c.title;
+
+
+create index ind_course on courses(category)
+
+
+
+
+
+
+
+
